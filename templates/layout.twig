@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}App{% endblock %}</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script defer src="/js/app.js"></script>
+</head>
+<body class="bg-gray-50 text-gray-900" x-data="{ sidebarOpen: false }">
+
+    <div class="lg:hidden bg-white border-b px-4 py-2 flex items-center justify-between sticky top-0 z-50">
+        <span class="font-bold text-xl text-blue-600">MyManager</span>
+        <button @click="sidebarOpen = !sidebarOpen" class="p-2 rounded-md hover:bg-gray-100">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+    </div>
+
+    <div class="flex h-screen overflow-hidden">
+        <aside
+            :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+            class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 pt-16 lg:pt-0">
+
+            <div class="h-full flex flex-col">
+                <div class="px-6 py-4 border-b hidden lg:block">
+                    <span class="font-bold text-2xl text-blue-600">MyManager</span>
+                </div>
+
+                <nav class="px-4 py-4 space-y-2">
+                    <a href="/categories"
+                    class="flex items-center px-4 py-2.5 rounded-xl transition-colors {{ current_route starts with '/categories' ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-50' }}">
+                        <i data-lucide="layout-grid" class="w-5 h-5 mr-3"></i>
+                        <span class="font-medium">Categories</span>
+                    </a>
+
+                    <a href="/accounts"
+                    class="flex items-center px-4 py-2.5 rounded-xl transition-colors {{ current_route starts with '/accounts' ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-50' }}">
+                        <i data-lucide="wallet" class="w-5 h-5 mr-3"></i>
+                        <span class="font-medium">Accounts</span>
+                    </a>
+                </nav>
+
+                <div class="p-4 border-t">
+                    <button @click="sidebarOpen = false" class="lg:hidden w-full px-4 py-2 text-sm text-gray-500 border rounded-lg">Close Menu</button>
+                </div>
+            </div>
+        </aside>
+
+        <div x-show="sidebarOpen" @click="sidebarOpen = false" class="fixed inset-0 z-30 bg-black opacity-50 lg:hidden"></div>
+
+        <main class="flex-1 overflow-x-hidden overflow-y-auto">
+            <div class="container mx-auto px-4 py-8">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+</body>
+</html>

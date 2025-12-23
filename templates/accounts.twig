@@ -1,0 +1,48 @@
+{% extends "layout.twig" %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold">My Accounts</h1>
+    <a href="/accounts/create" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-blue-700 transition">
+        + Add Account
+    </a>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    {% for account in accounts %}
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+        <div class="flex justify-between items-start mb-4">
+            <h2 class="text-lg font-bold text-gray-800">{{ account.name }}</h2>
+            <span class="{{ account.active ? 'text-green-600 bg-green-50' : 'text-gray-400 bg-gray-50' }} text-xs px-2 py-1 rounded-full uppercase font-bold">
+                {{ account.active ? 'Active' : 'Inactive' }}
+            </span>
+        </div>
+        <p class="text-sm text-gray-500 mb-1">Initial Balance</p>
+        <p class="text-2xl font-mono font-bold text-gray-900">${{ account.initial_balance|number_format(2) }}</p>
+
+        <div class="mt-6 flex space-x-3 border-t pt-4">
+            <a href="/accounts/{{ account.id }}/edit" class="text-sm text-blue-600 font-medium">Edit</a>
+            <form action="/accounts/{{ account.id }}" method="POST" onsubmit="return confirm('Delete account?')">
+                <input type="hidden" name="_METHOD" value="DELETE">
+                <button type="submit" class="text-sm text-red-500 font-medium">Remove</button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+        {# This content appears only if accounts array is empty #}
+        <div class="col-span-full bg-white border-2 border-dashed border-gray-200 rounded-3xl p-12 flex flex-col items-center text-center">
+            <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mb-4">
+                <i data-lucide="wallet" class="w-10 h-10 text-gray-300"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">No accounts found</h3>
+            <p class="text-gray-500 max-w-xs mb-6">
+                You haven't added any bank accounts or wallets yet. Start by creating your first one.
+            </p>
+            <a href="/accounts/create" class="inline-flex items-center px-6 py-3 bg-gray-900 text-white rounded-xl font-bold hover:bg-gray-800 transition">
+                <i data-lucide="plus" class="w-5 h-5 mr-2"></i>
+                Create your first account
+            </a>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

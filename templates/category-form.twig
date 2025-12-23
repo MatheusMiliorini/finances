@@ -1,0 +1,92 @@
+{% extends "layout.twig" %}
+
+{% block title %}
+    {{ category ? 'Edit Category' : 'Create Category' }}
+{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <a href="/categories" class="text-blue-600 hover:text-blue-800 flex items-center mb-6 text-sm font-medium">
+        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+        Back to Categories
+    </a>
+
+    <div class="bg-white shadow-xl rounded-2xl overflow-hidden">
+        <div class="bg-gray-50 px-8 py-6 border-b">
+            <h1 class="text-2xl font-bold text-gray-800">
+                {{ category ? 'Edit Category' : 'New Category' }}
+            </h1>
+            <p class="text-gray-500 text-sm mt-1">Organize your items by defining a name and icon.</p>
+        </div>
+
+        <form action="{{ category ? '/categories/' ~ category.id : '/categories' }}" method="POST" class="p-8 space-y-6">
+            {# If editing, we use a hidden field to simulate PUT #}
+            {% if category %}
+                <input type="hidden" name="_METHOD" value="PUT">
+            {% endif %}
+
+            <div>
+                <label for="name" class="block text-sm font-semibold text-gray-700 mb-2">Category Name</label>
+                <input type="text" name="name" id="name" required
+                       value="{{ category.name ?? '' }}"
+                       placeholder="e.g. Groceries"
+                       class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+            </div>
+
+            <div class="relative" x-data="{
+                open: false,
+                selectedIcon: '{{ category.icon ?? 'folder' }}'
+            }">
+                <input type="hidden" name="icon" :value="selectedIcon">
+
+                <button type="button" @click="open = !open"
+                        class="w-full flex items-center justify-between px-4 py-3 bg-white border border-gray-300 rounded-xl">
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 flex items-center justify-center bg-blue-100 rounded text-blue-600 mr-3">
+                            <i :data-lucide="selectedIcon" class="w-5 h-5"></i>
+                        </div>
+                        <span class="capitalize" x-text="selectedIcon"></span>
+                    </div>
+                </button>
+
+                <div x-show="open" @click.away="open = false" x-cloak class="absolute z-50 mt-2 bg-white border rounded-xl shadow-xl p-4 grid grid-cols-6 gap-2">
+                    {% for iconName in availableIcons %}
+                    <button type="button"
+                            @click="
+                                selectedIcon = '{{ iconName }}';
+                                open = false;
+                                $nextTick(() => window.lucide.createIcons({ icons: window.lucide.icons }))
+                            "
+                            class="p-2 rounded-lg hover:bg-blue-50 transition">
+                        <i data-lucide="{{ iconName }}" class="w-6 h-6"></i>
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div>
+                <label for="parentId" class="block text-sm font-semibold text-gray-700 mb-2">Parent Category (Optional)</label>
+                <select name="parentId" id="parentId"
+                        class="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white focus:ring-2 focus:ring-blue-500 outline-none transition">
+                    <option value="">None (Top Level)</option>
+                    {% for parent in allCategories %}
+                        {# Don't let a category be its own parent #}
+                        {% if not category or parent.id != category.id %}
+                            <option value="{{ parent.id }}" {{ (category and category.parentId == parent.id) ? 'selected' : '' }}>
+                                {{ parent.name }}
+                            </option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="flex items-center justify-end space-x-4 pt-4 border-t">
+                <a href="/categories" class="text-gray-600 hover:text-gray-800 font-medium px-4 py-2">Cancel</a>
+                <button type="submit" class="bg-blue-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition active:transform active:scale-95">
+                    {{ category ? 'Update Category' : 'Save Category' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
