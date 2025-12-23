@@ -25,88 +25,78 @@ class AccountController
         ]);
     }
 
-    // public function showCreateForm(Request $request, Response $response): Response
-    // {
-    //     $userId = 1;
+    public function showCreateForm(Request $request, Response $response): Response
+    {
+        return $this->twig->render($response, 'account-form.twig');
+    }
 
-    //     $availableIcons = [
-    //         'home',
-    //         'shopping-cart',
-    //         'utensils',
-    //         'car',
-    //         'bus',
-    //         'tv',
-    //         'ticket',
-    //         'heart-pulse',
-    //         'banknote',
-    //         'trending-up',
-    //         'piggy-bank',
-    //         'pie-chart',
-    //         'settings',
-    //         'user',
-    //         'bell',
-    //         'help-circle',
-    //         'briefcase',
-    //         'coffee'
-    //     ];
+    public function showEditForm(Request $request, Response $response, array $args): Response
+    {
+        $id = (int) $args['id'];
+        $account = $this->repository->getById($id); // Ensure this method exists in your Repo
 
-    //     return $this->twig->render($response, 'category-form.twig', [
-    //         'allCategories' => $this->repository->getByUserId($userId),
-    //         'availableIcons' => $availableIcons
-    //     ]);
-    // }
+        if (!$account) {
+            return $response->withStatus(404);
+        }
 
-    // public function showEditForm(Request $request, Response $response, array $args): Response
-    // {
-    //     $userId = 1;
-    //     $category = $this->repository->getById((int) $args['id']);
+        return $this->twig->render($response, 'account-form.twig', [
+            'account' => $account
+        ]);
+    }
 
-    //     if (!$category) {
-    //         return $response->withStatus(404);
-    //     }
+    public function create(Request $request, Response $response): Response
+    {
+        $data = $request->getParsedBody();
 
-    //     return $this->twig->render($response, 'category-form.twig', [
-    //         'category' => $category,
-    //         'allCategories' => $this->repository->getByUserId($userId)
-    //     ]);
-    // }
+        // 1. Prepare and Sanitize Data
+        $accountData = [
+            'userId' => 1, // Simulated current user
+            'name' => trim($data['name'] ?? ''),
+            'initial_balance' => (float) ($data['initial_balance'] ?? 0.0),
+            'active' => (int) ($data['active'] ?? 1)
+        ];
 
-    // public function create(Request $request, Response $response): Response
-    // {
-    //     $data = $request->getParsedBody();
-    //     $data['userId'] = 1;
-    //     $data['parentId'] = !empty($data['parentId']) ? $data['parentId'] : null;
+        // 2. Simple Validation (Optional but recommended)
+        if (empty($accountData['name'])) {
+            // You could return to the form with an error here
+            return $response->withStatus(400);
+        }
 
-    //     $this->repository->create($data);
+        // 3. Save to Repository
+        $this->repository->create($accountData);
 
-    //     // Redirect back to the main list
-    //     return $response
-    //         ->withHeader('Location', '/categories')
-    //         ->withStatus(302);
-    // }
+        // 4. Redirect to the listing page (PRG Pattern)
+        return $response
+            ->withHeader('Location', '/accounts')
+            ->withStatus(302);
+    }
 
-    // public function update(Request $request, Response $response, array $args): Response
-    // {
-    //     $id = (int) $args['id'];
+    public function update(Request $request, Response $response, array $args): Response
+    {
+        $id = (int) $args['id'];
+        $data = $request->getParsedBody();
 
-    //     $data = $request->getParsedBody();
-    //     $data['parentId'] = !empty($data['parentId']) ? $data['parentId'] : null;
+        $accountData = [
+            'name' => trim($data['name'] ?? ''),
+            'initial_balance' => (float) ($data['initial_balance'] ?? 0.0),
+            'active' => (int) ($data['active'] ?? 1)
+        ];
 
-    //     $this->repository->update($id, $data);
+        $this->repository->update($id, $accountData);
 
-    //     return $response
-    //         ->withHeader('Location', '/categories')
-    //         ->withStatus(302);
-    // }
+        return $response
+            ->withHeader('Location', '/accounts')
+            ->withStatus(302);
+    }
 
-    // public function delete(Request $request, Response $response, array $args): Response
-    // {
-    //     $id = (int) $args['id'];
-    //     $this->repository->delete($id);
+    public function delete(Request $request, Response $response, array $args): Response
+    {
+        $id = (int) $args['id'];
 
-    //     // 2. Redirect back to the list
-    //     return $response
-    //         ->withHeader('Location', '/categories')
-    //         ->withStatus(302);
-    // }
+        $this->repository->delete($id);
+
+        return $response
+            ->withHeader('Location', '/accounts')
+            ->withStatus(302);
+    }
 }

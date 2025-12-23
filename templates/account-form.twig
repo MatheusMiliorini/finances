@@ -1,0 +1,103 @@
+{% extends "layout.twig" %}
+
+{% block content %}
+<div class="max-w-xl mx-auto">
+    <a href="/accounts" class="text-sm text-blue-600 font-medium mb-4 inline-block hover:underline">← Back to Accounts</a>
+
+    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="p-8">
+            <h1 class="text-2xl font-bold text-gray-800 mb-6">
+                {{ account ? 'Edit Account' : 'Create New Account' }}
+            </h1>
+
+            <form action="{{ account ? '/accounts/' ~ account.id : '/accounts' }}" method="POST" class="space-y-6">
+                {% if account %}
+                    <input type="hidden" name="_METHOD" value="PUT">
+                {% endif %}
+
+                <div>
+                    <label for="name" class="block text-sm font-semibold text-gray-700 mb-2">Account Name</label>
+                    <input type="text" name="name" id="name" required
+                           value="{{ account.name ?? '' }}"
+                           placeholder="e.g. Main Checking, Savings, Cash"
+                           class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition">
+                </div>
+
+                <div x-data="{
+                    rawAmount: '{{ (account.initial_balance * 100)|default(0)|round }}',
+
+                    // 1. Visible to the user (with commas)
+                    get displayAmount() {
+                        return (this.rawAmount / 100).toLocaleString('en-US', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        });
+                    },
+
+                    // 2. Clean decimal for the database (no commas)
+                    get databaseAmount() {
+                        return (this.rawAmount / 100).toFixed(2);
+                    },
+
+                    handleInput(e) {
+                        // Strip everything except numbers
+                        let input = e.target.value.replace(/\D/g, '');
+                        this.rawAmount = input ? parseInt(input) : 0;
+                    },
+
+                    isNumber(e) {
+                        // Allow: backspace, delete, tab, escape, enter, and control keys
+                        if ([46, 8, 9, 27, 13].indexOf(e.keyCode) !== -1 ||
+                            (e.keyCode === 65 && (e.ctrlKey === true || e.metaKey === true)) ||
+                            (e.keyCode >= 35 && e.keyCode <= 40)) {
+                            return;
+                        }
+                        if ((e.shiftKey || (e.keyCode < 48 || e.keyCode > 57)) && (e.keyCode < 96 || e.keyCode > 105)) {
+                            e.preventDefault();
+                        }
+                    }
+                }">
+                    <label for="initial_balance" class="block text-sm font-semibold text-gray-700 mb-2">Initial Balance</label>
+
+                    <div class="relative">
+                        <span class="absolute left-4 top-3 text-gray-400 font-bold">$</span>
+
+                        <input type="text"
+                            inputmode="numeric"
+                            :value="displayAmount"
+                            @keydown="isNumber($event)"
+                            @input="handleInput"
+                            class="w-full pl-8 pr-4 py-3 rounded-xl border border-gray-200 text-right font-mono text-lg focus:ring-2 focus:ring-blue-500 outline-none transition"
+                            placeholder="0.00">
+
+                        <input type="hidden" name="initial_balance" :value="databaseAmount">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl" x-data="{ active: {{ (account.active ?? 1) == 1 ? 'true' : 'false' }} }">
+                    <div>
+                        <span class="block font-semibold text-gray-700">Account Active</span>
+                        <span class="text-xs text-gray-500 text-balance">Inactive accounts are hidden from transaction screens.</span>
+                    </div>
+
+                    <input type="hidden" name="active" :value="active ? 1 : 0">
+
+                    <button type="button"
+                            @click="active = !active"
+                            :class="active ? 'bg-green-500' : 'bg-gray-300'"
+                            class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none">
+                        <span :class="active ? 'translate-x-6' : 'translate-x-1'"
+                              class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"></span>
+                    </button>
+                </div>
+
+                <div class="pt-4">
+                    <button type="submit" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-100 transition active:scale-[0.98]">
+                        {{ account ? 'Update Account' : 'Create Account' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

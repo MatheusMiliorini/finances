@@ -19,8 +19,12 @@ return function (App $app): void {
 
     $app->group('/accounts', function (RouteCollectorProxy $group) {
         $group->get('', [AccountController::class, 'list']);
+
         $group->get('/create', [AccountController::class, 'showCreateForm']);
+        $group->get('/{id:[0-9]+}/edit', [AccountController::class, 'showEditForm']);
+
         $group->post('', [AccountController::class, 'create']);
+        $group->put('/{id:[0-9]+}', [AccountController::class, 'update']);
         $group->delete('/{id:[0-9]+}', [AccountController::class, 'delete']);
     });
 };

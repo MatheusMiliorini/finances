@@ -31,5 +31,41 @@ class AccountRepository
         ]);
     }
 
-    // Add delete, update, and getById as needed...
+    public function getById(int $id): ?Account
+    {
+        $stmt = $this->db->prepare("SELECT * FROM accounts WHERE id = :id LIMIT 1");
+        $stmt->execute(['id' => $id]);
+
+        $data = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$data) {
+            return null;
+        }
+
+        return new Account($data);
+    }
+
+    public function update(int $id, array $data): bool
+    {
+        $stmt = $this->db->prepare("
+            UPDATE accounts
+            SET name = :name,
+                initial_balance = :initial_balance,
+                active = :active
+            WHERE id = :id
+        ");
+
+        return $stmt->execute([
+            'id' => $id,
+            'name' => $data['name'],
+            'initial_balance' => (float) $data['initial_balance'],
+            'active' => (int) $data['active']
+        ]);
+    }
+
+    public function delete(int $id): bool
+    {
+        $stmt = $this->db->prepare("DELETE FROM accounts WHERE id = :id");
+        return $stmt->execute(['id' => $id]);
+    }
 }
