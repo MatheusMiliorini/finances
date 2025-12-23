@@ -1,0 +1,11 @@
+<?php
+return [
+    'db' => [
+        'path' => __DIR__ . '/../database.sqlite',
+        'migrations_path' => __DIR__ . '/../migrations',
+        'flags' => [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        ],
+    ],
+];
