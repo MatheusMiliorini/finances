@@ -1,0 +1,14 @@
+{
+  "scripts": {
+    "build-css": "npx tailwindcss -i ./src/web/css/input.css -o ./public/css/style.css",
+    "build-js": "npx esbuild src/web/js/app.js --bundle --minify --outfile=public/js/app.js",
+    "watch": "npm run build-js -- --watch & npm run build-css -- --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"
+  },
+  "dependencies": {
+    "alpinejs": "^3.15.3",
+    "lucide": "^0.562.0"
+  }
+}

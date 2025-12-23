@@ -1,0 +1,31 @@
+# --- Dependencies ---
+/vendor/
+/node_modules/
+
+# --- Environment & Sensitive Data ---
+.env
+.env.local
+.env.*.local
+
+# --- SQLite Database ---
+# Replace 'database.sqlite' with your actual DB filename if different
+*.sqlite
+*.sqlite-journal
+
+# --- Frontend Build Artifacts ---
+# We ignore the generated CSS/JS because they are built from /src
+/public/css/style.css
+/public/js/app.js
+
+# --- OS / IDE Specific ---
+.DS_Store
+.vscode/
+.idea/
+*.log
+Thumbs.db
+
+# --- Temporary/Cache ---
+/var/cache/*
+/var/logs/*
+!/var/cache/.gitkeep
+!/var/logs/.gitkeep
