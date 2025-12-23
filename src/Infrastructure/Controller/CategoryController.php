@@ -16,7 +16,7 @@ class CategoryController
 
     public function list(Request $request, Response $response): Response
     {
-        $userId = 1; // Simulation
+        $userId = $_SESSION['user_id'];
         $categories = $this->repository->getByUserId($userId);
 
         return $this->twig->render($response, 'categories.twig', [
@@ -26,7 +26,7 @@ class CategoryController
 
     public function showCreateForm(Request $request, Response $response): Response
     {
-        $userId = 1;
+        $userId = $_SESSION['user_id'];
 
         $availableIcons = [
             'home',
@@ -57,7 +57,7 @@ class CategoryController
 
     public function showEditForm(Request $request, Response $response, array $args): Response
     {
-        $userId = 1;
+        $userId = $_SESSION['user_id'];
         $category = $this->repository->getById((int) $args['id']);
 
         if (!$category) {
@@ -73,7 +73,7 @@ class CategoryController
     public function create(Request $request, Response $response): Response
     {
         $data = $request->getParsedBody();
-        $data['userId'] = 1;
+        $data['userId'] = $_SESSION['user_id'];
         $data['parentId'] = !empty($data['parentId']) ? $data['parentId'] : null;
 
         $this->repository->create($data);

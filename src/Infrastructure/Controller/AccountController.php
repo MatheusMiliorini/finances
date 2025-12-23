@@ -17,7 +17,7 @@ class AccountController
 
     public function list(Request $request, Response $response): Response
     {
-        $userId = 1; // Simulation
+        $userId = $_SESSION['user_id'];
         $accounts = $this->repository->getByUserId($userId);
 
         return $this->twig->render($response, 'accounts.twig', [
